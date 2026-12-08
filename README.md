@@ -4,10 +4,17 @@ Automatically reads the currently open solar project in **Pylon** (`app.getpylon
 
 ## How to Install in Chrome
 
-1. Open Chrome and go to `chrome://extensions`
-2. Turn on **Developer mode** (toggle in the top-right corner)
-3. Click **Load unpacked** and select this folder:
-   `/Users/anhtuanbui/Projects/SSS Extension`
+### Option 1 — Drag & Drop (Local / Team Install)
+1. Run `npm run pack` to build `dist/sss-extension/`, `dist/sss-extension-v1.0.0.zip`, and `dist/sss-extension-v1.0.0.crx`.
+2. Open Chrome and go to `chrome://extensions`
+3. Turn on **Developer mode** (top-right toggle)
+4. **Drag and drop** either:
+   - `dist/sss-extension-v1.0.0.crx` onto the `chrome://extensions` page and click **Add extension** *(note: on Windows/macOS, consumer Chrome may disable self-signed `.crx` files after restart unless published on the Chrome Web Store or allowed by enterprise policy)*, **or**
+   - the `dist/sss-extension` folder directly onto the `chrome://extensions` page (stays permanently enabled in Developer mode — same as clicking **Load unpacked**).
+
+### Option 2 — Chrome Web Store (Public or Unlisted, 1-Click Install)
+1. Run `npm run pack`
+2. Upload `dist/sss-extension-v1.0.0.zip` in the [Chrome Web Store Developer Dashboard](https://chrome.google.com/webstore/devconsole) (set visibility to **Unlisted** to share a private 1-click install link with your team — no Developer mode required)
 
 *(Optional: Click the puzzle piece icon in Chrome's toolbar and pin **Solid Solar Services — Pylon Form Filler** for quick access.)*
 

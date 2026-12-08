@@ -16,3 +16,9 @@ npm-debug.log*
 # Editor directories
 .vscode/
 .idea/
+
+# Extension build / pack outputs & signing keys
+dist/
+keys/
+*.crx
+*.pem
