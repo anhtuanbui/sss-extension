@@ -1,0 +1,62 @@
+{
+  "manifest_version": 3,
+  "name": "Solid Solar Services — Pylon Form Filler",
+  "version": "1.0.0",
+  "description": "Reads the currently open Pylon solar project and fills the Solid Solar Services PDF form in one click.",
+  "permissions": [
+    "activeTab",
+    "storage",
+    "downloads"
+  ],
+  "host_permissions": [
+    "https://app.getpylon.com/*",
+    "https://api.getpylon.com/*"
+  ],
+  "background": {
+    "service_worker": "src/background.js"
+  },
+  "action": {
+    "default_title": "Fill Solid Solar Services Form",
+    "default_popup": "src/editor.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://app.getpylon.com/*"
+      ],
+      "js": [
+        "src/content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "src/editor.html",
+        "src/editor.js",
+        "src/editor.css",
+        "src/pylon-mapper.js",
+        "src/pdf-filler.js",
+        "lib/pdf-lib.min.js",
+        "assets/solar-services-form.pdf",
+        "assets/sss-logo.png",
+        "assets/sss-icon.png",
+        "icons/icon48.png"
+      ],
+      "matches": [
+        "https://app.getpylon.com/*"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solid Solar Services — Form Filler</title>
+  <link rel="stylesheet" href="editor.css" />
+</head>
+<body class="mode-popup">
+  <div class="app-shell">
+    <header class="header">
+      <div class="header-left">
+        <img class="header-logo" src="../assets/sss-logo.png" alt="Solid Solar Services" />
+        <div class="header-divider"></div>
+        <div class="header-titles">
+          <div class="header-title">Job Sheet Filler</div>
+          <div class="header-subtitle" id="projectSubtitle">Reading Pylon project...</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="icon-btn" id="btnResetSaved" title="Clear saved edits for this project and reload from Pylon" style="display:none;">
+          ↺ Reset
+        </button>
+        <button type="button" class="icon-btn" id="btnReload" title="Re-read latest data from Pylon (keeps your saved edits)">
+          ↻ Refresh
+        </button>
+        <button type="button" class="icon-btn close-only" id="btnCloseDrawer" title="Close drawer (Esc)">
+          ✕
+        </button>
+      </div>
+    </header>
+
+    <div class="status-bar status-loading" id="statusBar">
+      <div class="status-text" id="statusText">Loading Pylon project data...</div>
+      <div class="design-picker" id="designPicker">
+        <select id="designSelect" title="Select Pylon design"></select>
+      </div>
+    </div>
+
+    <main class="form-scroll" id="formContainer">
+      <!-- Top / Sales Info -->
+      <section class="card">
+        <div class="card-header">
+          <span class="card-title">Job &amp; Sales Info</span>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span class="legend"><span class="legend-dot"></span>Pylon</span>
+            <span class="legend"><span class="legend-dot" style="background:#c99200;"></span>Saved</span>
+            <button type="button" class="link-btn" id="btnSaveDefaults" title="Save Installation Team, Sale by, and Recommended by as defaults for future forms">
+              Save defaults
+            </button>
+          </div>
+        </div>
+        <div class="grid">
+          <div class="field" data-field="referenceNumber">
+            <label for="f_referenceNumber">IMR / Reference No <span class="auto-dot"></span></label>
+            <input type="text" id="f_referenceNumber" placeholder="e.g. IMR-0000-4228" />
+          </div>
+          <div class="field" data-field="date">
+            <label for="f_date">Date <span class="auto-dot"></span></label>
+            <input type="text" id="f_date" placeholder="DD/MM/YYYY" />
+          </div>
+          <div class="field" data-field="installationTeam">
+            <label for="f_installationTeam">Installation Team <span class="auto-dot"></span></label>
+            <input type="text" id="f_installationTeam" placeholder="e.g. HT Electrical" />
+          </div>
+          <div class="field" data-field="saleBy">
+            <label for="f_saleBy">Sale by <span class="auto-dot"></span></label>
+            <input type="text" id="f_saleBy" placeholder="Salesperson name" />
+          </div>
+          <div class="field span-2" data-field="recommendedBy">
+            <label for="f_recommendedBy">Recommended by <span class="auto-dot"></span></label>
+            <input type="text" id="f_recommendedBy" placeholder="Referrer / source" />
+          </div>
+        </div>
+      </section>
+
+      <!-- Client Details -->
+      <section class="card">
+        <div class="card-header">
+          <span class="card-title">Client Details</span>
+        </div>
+        <div class="grid">
+          <div class="field" data-field="homeOwnerName">
+            <label for="f_homeOwnerName">Home Owner Name <span class="auto-dot"></span></label>
+            <input type="text" id="f_homeOwnerName" />
+          </div>
+          <div class="field" data-field="clientName">
+            <label for="f_clientName">Client's Name <span class="auto-dot"></span></label>
+            <input type="text" id="f_clientName" />
+          </div>
+          <div class="field" data-field="phoneNumber">
+            <label for="f_phoneNumber">Phone Number <span class="auto-dot"></span></label>
+            <input type="text" id="f_phoneNumber" />
+          </div>
+          <div class="field" data-field="dateOfBirth">
+            <label for="f_dateOfBirth">Date of Birth <span class="auto-dot"></span></label>
+            <input type="text" id="f_dateOfBirth" placeholder="DD/MM/YYYY" />
+          </div>
+          <div class="field" data-field="driverLicenceNo">
+            <label for="f_driverLicenceNo">Driver Licence No <span class="auto-dot"></span></label>
+            <input type="text" id="f_driverLicenceNo" />
+          </div>
+          <div class="field" data-field="driverLicenceExpiry">
+            <label for="f_driverLicenceExpiry">Licence Expiry Date <span class="auto-dot"></span></label>
+            <input type="text" id="f_driverLicenceExpiry" placeholder="MM/YYYY" />
+          </div>
+          <div class="field span-2" data-field="email">
+            <label for="f_email">Email <span class="auto-dot"></span></label>
+            <input type="email" id="f_email" />
+          </div>
+        </div>
+      </section>
+
+      <!-- Property Details -->
+      <section class="card">
+        <div class="card-header">
+          <span class="card-title">Property Details</span>
+        </div>
+        <div class="grid">
+          <div class="field" data-field="houseType">
+            <label>House Type <span class="auto-dot"></span></label>
+            <div class="pill-group" data-choice="houseType">
+              <button type="button" class="pill-btn" data-val="Single Storey">Single Storey</button>
+              <button type="button" class="pill-btn" data-val="Multi Storey">Multi Storey</button>
+            </div>
+          </div>
+          <div class="field" data-field="propertyType">
+            <label>Property Type <span class="auto-dot"></span></label>
+            <div class="pill-group" data-choice="propertyType">
+              <button type="button" class="pill-btn" data-val="Residential">Residential</button>
+              <button type="button" class="pill-btn" data-val="Business">Business</button>
+            </div>
+          </div>
+          <div class="field" data-field="landTitleType">
+            <label>Land Title Type <span class="auto-dot"></span></label>
+            <div class="pill-group" data-choice="landTitleType">
+              <button type="button" class="pill-btn" data-val="Strata">Strata</button>
+              <button type="button" class="pill-btn" data-val="Torrens">Torrens</button>
+            </div>
+          </div>
+          <div class="field" data-field="landZoning">
+            <label>Land Zoning <span class="auto-dot"></span></label>
+            <div class="pill-group" data-choice="landZoning">
+              <button type="button" class="pill-btn" data-val="Urban">Urban</button>
+              <button type="button" class="pill-btn" data-val="Rural">Rural</button>
+            </div>
+          </div>
+          <div class="field span-2" data-field="roofType">
+            <label>Roof Type <span class="auto-dot"></span></label>
+            <div class="pill-group" data-choice="roofType">
+              <button type="button" class="pill-btn" data-val="Tin">Tin</button>
+              <button type="button" class="pill-btn" data-val="Clip-Lock">Clip-Lock</button>
+              <button type="button" class="pill-btn" data-val="Tiles">Tiles</button>
+              <button type="button" class="pill-btn" data-val="Concrete Flat">Concrete Flat</button>
+              <button type="button" class="pill-btn" data-val="Other">Other</button>
+            </div>
+            <div class="other-input-wrap" id="wrap_roofTypeOther">
+              <input type="text" id="f_roofTypeOther" placeholder="Specify other roof type" />
+            </div>
+          </div>
+          <div class="field span-2" data-field="difficulty">
+            <label>Difficulty <span class="auto-dot"></span></label>
+            <div class="pill-group" data-choice="difficulty">
+              <button type="button" class="pill-btn" data-val="Easy">Easy</button>
+              <button type="button" class="pill-btn" data-val="Medium">Medium</button>
+              <button type="button" class="pill-btn" data-val="Hard">Hard</button>
+            </div>
+          </div>
+          <div class="field span-2" data-field="installationAddress">
+            <label for="f_installationAddress">Installation Address <span class="auto-dot"></span></label>
+            <input type="text" id="f_installationAddress" />
+          </div>
+          <div class="field" data-field="installationDate">
+            <label for="f_installationDate">Installation Date <span class="auto-dot"></span></label>
+            <input type="text" id="f_installationDate" placeholder="DD/MM/YYYY" />
+          </div>
+          <div class="field" data-field="roughIn">
+            <label for="f_roughIn">Rough In <span class="auto-dot"></span></label>
+            <input type="text" id="f_roughIn" placeholder="Date / note" />
+          </div>
+        </div>
+      </section>
+
+      <!-- Electricity Details -->
+      <section class="card">
+        <div class="card-header">
+          <span class="card-title">Electricity Details</span>
+        </div>
+        <div class="grid">
+          <div class="field span-2" data-field="nameOnBill">
+            <label for="f_nameOnBill">Name on Electricity Bill <span class="auto-dot"></span></label>
+            <input type="text" id="f_nameOnBill" />
+          </div>
+          <div class="field span-2" data-field="electricityDistributor">
+            <label>Electricity Distributor <span class="auto-dot"></span></label>
+            <div class="pill-group" data-choice="electricityDistributor">
+              <button type="button" class="pill-btn" data-val="Ausgrid">Ausgrid</button>
+              <button type="button" class="pill-btn" data-val="Endeavour Energy">Endeavour Energy</button>
+              <button type="button" class="pill-btn" data-val="Other">Other</button>
+            </div>
+            <div class="other-input-wrap" id="wrap_electricityDistributorOther">
+              <input type="text" id="f_electricityDistributorOther" placeholder="Specify other distributor (e.g. Essential Energy)" />
+            </div>
+          </div>
+          <div class="field" data-field="electricityRetailer">
+            <label for="f_electricityRetailer">Electricity Retailer <span class="auto-dot"></span></label>
+            <input type="text" id="f_electricityRetailer" />
+          </div>
+          <div class="field" data-field="nmi">
+            <label for="f_nmi">NMI <span class="auto-dot"></span></label>
+            <input type="text" id="f_nmi" />
+          </div>
+          <div class="field" data-field="existingPhases">
+            <label>Existing Phases <span class="auto-dot"></span></label>
+            <div class="pill-group" data-choice="existingPhases">
+              <button type="button" class="pill-btn" data-val="1">1</button>
+              <button type="button" class="pill-btn" data-val="2">2</button>
+              <button type="button" class="pill-btn" data-val="3">3</button>
+            </div>
+          </div>
+          <div class="field" data-field="proposedPhases">
+            <label>Proposed Phases <span class="auto-dot"></span></label>
+            <div class="pill-group" data-choice="proposedPhases">
+              <button type="button" class="pill-btn" data-val="Single Phase">Single Phase</button>
+              <button type="button" class="pill-btn" data-val="Three Phase">Three Phase</button>
+            </div>
+          </div>
+          <div class="field" data-field="smartMeter">
+            <label>Smart Meter <span class="auto-dot"></span></label>
+            <div class="pill-group" data-choice="smartMeter">
+              <button type="button" class="pill-btn" data-val="Y">Y</button>
+              <button type="button" class="pill-btn" data-val="N">N</button>
+            </div>
+          </div>
+          <div class="field" data-field="newBuild">
+            <label>New Build <span class="auto-dot"></span></label>
+            <div class="pill-group" data-choice="newBuild">
+              <button type="button" class="pill-btn" data-val="Y">Y</button>
+              <button type="button" class="pill-btn" data-val="N">N</button>
+            </div>
+          </div>
+          <div class="field" data-field="offPeakHotWater">
+            <label>Off-Peak Hot Water <span class="auto-dot"></span></label>
+            <div class="pill-group" data-choice="offPeakHotWater">
+              <button type="button" class="pill-btn" data-val="Y">Y</button>
+              <button type="button" class="pill-btn" data-val="N">N</button>
+            </div>
+          </div>
+          <div class="field" data-field="switchboardUpgrade">
+            <label>Switchboard Upgrade Required <span class="auto-dot"></span></label>
+            <div class="pill-group" data-choice="switchboardUpgrade">
+              <button type="button" class="pill-btn" data-val="Y">Y</button>
+              <button type="button" class="pill-btn" data-val="N">N</button>
+            </div>
+          </div>
+          <div class="field span-2" data-field="mainCable">
+            <label>Main Cable <span class="auto-dot"></span></label>
+            <div class="pill-group" data-choice="mainCable">
+              <button type="button" class="pill-btn" data-val="Underground">Underground</button>
+              <button type="button" class="pill-btn" data-val="Overhead">Overhead</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Solar System Details -->
+      <section class="card">
+        <div class="card-header">
+          <span class="card-title">Solar System Details</span>
+        </div>
+        <div class="grid">
+          <div class="field" data-field="totalPanels">
+            <label for="f_totalPanels">Total Panels <span class="auto-dot"></span></label>
+            <input type="text" id="f_totalPanels" />
+          </div>
+          <div class="field" data-field="systemSize">
+            <label for="f_systemSize">System Size (kW) <span class="auto-dot"></span></label>
+            <input type="text" id="f_systemSize" />
+          </div>
+          <div class="field span-2" data-field="panelModel1">
+            <label for="f_panelModel1">Panel Model 1 <span class="auto-dot"></span></label>
+            <input type="text" id="f_panelModel1" />
+          </div>
+          <div class="field" data-field="totalInverters">
+            <label for="f_totalInverters">Total Inverters <span class="auto-dot"></span></label>
+            <input type="text" id="f_totalInverters" />
+          </div>
+          <div class="field" data-field="batteryStorage">
+            <label for="f_batteryStorage">Battery Storage <span class="auto-dot"></span></label>
+            <input type="text" id="f_batteryStorage" placeholder="None / model &amp; kWh" />
+          </div>
+          <div class="field" data-field="inverterBrand1">
+            <label for="f_inverterBrand1">Inverter Brand 1 <span class="auto-dot"></span></label>
+            <input type="text" id="f_inverterBrand1" />
+          </div>
+          <div class="field" data-field="inverterBrand2">
+            <label for="f_inverterBrand2">Inverter Brand 2 <span class="auto-dot"></span></label>
+            <input type="text" id="f_inverterBrand2" />
+          </div>
+          <div class="field span-2" data-field="inverterModel1">
+            <label for="f_inverterModel1">Inverter Model 1 <span class="auto-dot"></span></label>
+            <input type="text" id="f_inverterModel1" />
+          </div>
+          <div class="field span-2" data-field="inverterModel2">
+            <label for="f_inverterModel2">Inverter Model 2 <span class="auto-dot"></span></label>
+            <input type="text" id="f_inverterModel2" />
+          </div>
+          <div class="field span-2" data-field="totalPrice">
+            <label for="f_totalPrice">TOTAL PRICE <span class="auto-dot"></span></label>
+            <input type="text" id="f_totalPrice" />
+          </div>
+          <div class="field" data-field="finance">
+            <label>Finance <span class="auto-dot"></span></label>
+            <div class="pill-group" data-choice="finance">
+              <button type="button" class="pill-btn" data-val="Y">Y</button>
+              <button type="button" class="pill-btn" data-val="N">N</button>
+            </div>
+          </div>
+          <div class="field" data-field="stockOrdered">
+            <label>Stock Ordered <span class="auto-dot"></span></label>
+            <div class="pill-group" data-choice="stockOrdered">
+              <button type="button" class="pill-btn" data-val="Y">Y</button>
+              <button type="button" class="pill-btn" data-val="N">N</button>
+            </div>
+          </div>
+          <div class="field span-2" data-field="extraByAlex">
+            <label for="f_extraByAlex">Extra by Alex <span class="auto-dot"></span></label>
+            <textarea id="f_extraByAlex" rows="3" placeholder="Notes, custom quote extras, blackout protection..."></textarea>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-style-row">
+        <span class="footer-style-label">PDF Layout</span>
+        <div class="style-toggle" id="styleToggle" role="group" aria-label="PDF layout style">
+          <button type="button" class="style-btn active" data-style="refined" title="Modern crisp vector job sheet">
+            ✦ Refined
+          </button>
+          <button type="button" class="style-btn" data-style="classic" title="Original Solid Solar Services form template">
+            Classic
+          </button>
+        </div>
+      </div>
+      <div class="footer-actions">
+        <button type="button" class="btn-secondary" id="btnPreviewPdf">
+          👁 Preview / Print
+        </button>
+        <button type="button" class="btn-primary" id="btnDownloadPdf">
+          ⬇ Download Filled PDF
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <script src="../lib/pdf-lib.min.js"></script>
+  <script src="pylon-mapper.js"></script>
+  <script src="pdf-filler.js"></script>
+  <script src="editor.js"></script>
+</body>
+</html>

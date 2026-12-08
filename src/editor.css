@@ -1,0 +1,555 @@
+/* Solid Solar Services Brand Theme — matched to solidsolarservices.com.au */
+:root {
+  --obsidian: #080807;
+  --obsidian-deep: #090601;
+  --charcoal: #151515;
+  --charcoal-hover: #3a3a3a;
+  --solar-yellow: #ead400;
+  --solar-yellow-hover: #d4bf00;
+  --solar-bright: #f7df03;
+  --solar-amber: #c99200;
+  --eco-green: #2fbf4a;
+  --eco-green-dark: #1f7a32;
+  --cream: #f5f3ed;
+  --surface: #ffffff;
+  --border: #d9d6cc;
+  --border-input: #d3d3d3;
+  --text: #090601;
+  --body: #55585b;
+  --muted: #6b6e71;
+  --ok-bg: #eefaf0;
+  --ok-border: #bfe8c6;
+  --ok-text: #166527;
+  --warn-bg: #fefbe6;
+  --warn-border: #ede08a;
+  --warn-text: #7a5c00;
+  --err-bg: #fef2f2;
+  --err-border: #fecaca;
+  --err-text: #991b1b;
+  --radius-card: 14px;
+  --radius-pill: 30px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  font-size: 13px;
+  color: var(--text);
+  background: var(--cream);
+  -webkit-font-smoothing: antialiased;
+}
+
+body.mode-popup {
+  width: 560px;
+  height: 600px;
+  overflow: hidden;
+}
+
+body.mode-drawer {
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+}
+
+body.mode-quick {
+  display: none;
+}
+
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+body.mode-popup .app-shell {
+  height: 600px;
+}
+
+/* Header — Obsidian Black + Solar Yellow accent stripe matching website */
+.header {
+  background: var(--obsidian);
+  color: #ffffff;
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-shrink: 0;
+  border-bottom: 3px solid var(--solar-yellow);
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.header-logo {
+  height: 36px;
+  width: auto;
+  display: block;
+  flex-shrink: 0;
+}
+
+.header-divider {
+  width: 1px;
+  height: 28px;
+  background: #333330;
+  flex-shrink: 0;
+}
+
+.header-titles {
+  min-width: 0;
+}
+
+.header-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: #ffffff;
+}
+
+.header-subtitle {
+  font-size: 11px;
+  color: #a6a6a2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 2px;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.icon-btn {
+  background: transparent;
+  color: #ffffff;
+  border: 1px solid #3f3f3f;
+  border-radius: var(--radius-pill);
+  height: 29px;
+  padding: 0 11px;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+
+.icon-btn:hover {
+  border-color: var(--solar-yellow);
+  color: var(--solar-yellow);
+  background: rgba(234, 212, 0, 0.08);
+}
+
+.icon-btn.close-only {
+  display: none;
+  padding: 0 9px;
+  font-size: 13px;
+}
+
+body.mode-drawer .icon-btn.close-only {
+  display: inline-flex;
+}
+
+/* Status & Design Switcher Bar */
+.status-bar {
+  padding: 8px 16px;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  flex-shrink: 0;
+}
+
+.status-bar.status-loading {
+  background: #faf8ee;
+  color: #6b5300;
+  border-bottom-color: #ebe2b3;
+}
+
+.status-bar.status-ok {
+  background: var(--ok-bg);
+  color: var(--ok-text);
+  border-bottom-color: var(--ok-border);
+}
+
+.status-bar.status-warn {
+  background: var(--warn-bg);
+  color: var(--warn-text);
+  border-bottom-color: var(--warn-border);
+}
+
+.status-bar.status-err {
+  background: var(--err-bg);
+  color: var(--err-text);
+  border-bottom-color: var(--err-border);
+}
+
+.status-text {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.design-picker {
+  display: none;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.design-picker.visible {
+  display: inline-flex;
+}
+
+.design-picker select {
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 4px 8px;
+  border: 1px solid #c9c5b8;
+  border-radius: 20px;
+  background: #ffffff;
+  color: var(--text);
+  max-width: 195px;
+}
+
+/* Main scrollable form */
+.form-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid #e5e2d9;
+  border-radius: var(--radius-card);
+  padding: 12px 14px 14px;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid #f0ede5;
+}
+
+.card-title {
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--obsidian-deep);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.card-title::before {
+  content: '';
+  display: inline-block;
+  width: 3.5px;
+  height: 12px;
+  border-radius: 2px;
+  background: var(--solar-yellow);
+}
+
+.link-btn {
+  background: var(--cream);
+  border: 1px solid #dfdace;
+  color: var(--obsidian-deep);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  transition: background 0.14s, border-color 0.14s;
+}
+
+.link-btn:hover {
+  background: var(--solar-yellow);
+  border-color: var(--solar-yellow);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px 10px;
+}
+
+.span-2 {
+  grid-column: span 2;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.field label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.auto-dot {
+  display: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--eco-green);
+}
+
+.field.autofilled .auto-dot {
+  display: inline-block;
+}
+
+.field.saved-edit .auto-dot {
+  display: inline-block;
+  background: var(--solar-amber);
+}
+
+.field input[type='text'],
+.field input[type='email'],
+.field textarea {
+  width: 100%;
+  padding: 6.5px 9px;
+  border: 1px solid var(--border-input);
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-family: inherit;
+  color: var(--text);
+  background: #ffffff;
+  transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+}
+
+.field.autofilled input[type='text'],
+.field.autofilled input[type='email'],
+.field.autofilled textarea {
+  background: #f9fbf7;
+  border-color: #b7dfb9;
+}
+
+.field.saved-edit input[type='text'],
+.field.saved-edit input[type='email'],
+.field.saved-edit textarea {
+  background: #fefdf6;
+  border-color: #e2ce6b;
+}
+
+.field input:focus,
+.field textarea:focus {
+  outline: none;
+  border-color: var(--obsidian-deep);
+  box-shadow: 0 0 0 2px rgba(234, 212, 0, 0.35);
+  background: #ffffff;
+}
+
+.field textarea {
+  resize: vertical;
+  min-height: 58px;
+  line-height: 1.38;
+}
+
+/* Segmented choice pills — matching site pill style */
+.pill-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.pill-btn {
+  padding: 4px 10px;
+  border: 1px solid var(--border-input);
+  border-radius: var(--radius-pill);
+  background: #ffffff;
+  color: var(--body);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.12s;
+  user-select: none;
+}
+
+.pill-btn:hover {
+  border-color: var(--obsidian-deep);
+  color: var(--obsidian-deep);
+  background: var(--cream);
+}
+
+.pill-btn.active {
+  background: var(--charcoal);
+  color: var(--solar-yellow);
+  border-color: var(--charcoal);
+  font-weight: 700;
+}
+
+.other-input-wrap {
+  margin-top: 5px;
+  display: none;
+}
+
+.other-input-wrap.visible {
+  display: block;
+}
+
+/* Sticky footer */
+.footer {
+  background: var(--surface);
+  border-top: 1px solid #e2dfd5;
+  padding: 9px 14px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.footer-style-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.footer-style-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.45px;
+  color: var(--muted);
+}
+
+.style-toggle {
+  display: inline-flex;
+  background: var(--cream);
+  padding: 2px;
+  border-radius: var(--radius-pill);
+  border: 1px solid #dfdace;
+  gap: 2px;
+}
+
+.style-btn {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.style-btn:hover {
+  color: var(--obsidian-deep);
+}
+
+.style-btn.active {
+  background: var(--obsidian);
+  color: var(--solar-yellow);
+}
+
+.footer-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* Signature Solid Solar Services Pill CTAs */
+.btn-primary {
+  flex: 1;
+  background: var(--solar-yellow);
+  color: var(--charcoal);
+  border: none;
+  border-radius: var(--radius-pill);
+  padding: 9.5px 16px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background 0.15s, transform 0.1s;
+}
+
+.btn-primary:hover {
+  background: var(--solar-yellow-hover);
+}
+
+.btn-primary:active {
+  transform: scale(0.99);
+}
+
+.btn-primary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn-secondary {
+  background: var(--charcoal);
+  color: #ffffff;
+  border: none;
+  border-radius: var(--radius-pill);
+  padding: 9.5px 15px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: background 0.15s;
+}
+
+.btn-secondary:hover {
+  background: var(--charcoal-hover);
+}
+
+.legend {
+  font-size: 11px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.legend-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--eco-green);
+  display: inline-block;
+}
