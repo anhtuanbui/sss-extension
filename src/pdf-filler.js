@@ -297,7 +297,7 @@
     { x1: 146.0, x2: 520.0, y: 128.2, maskY: 126.2, maskH: 4.4 }, // Inverter Model 2
   ];
 
-  function straightenClassicUnderlines(page, rgb) {
+  function straightenClassicUnderlines(page, rgb, cleanExPatch) {
     const white = rgb(1, 1, 1);
     const lineColor = rgb(0.08, 0.08, 0.08);
     for (const seg of CLASSIC_UNDERLINES) {
@@ -313,6 +313,22 @@
         end: { x: seg.x2, y: seg.y },
         thickness: 0.72,
         color: lineColor,
+      });
+    }
+
+    // Repair stray horizontal line cutting across "Ex" in "Existing Phases:" by patching
+    // cleanly with the identical "Ex" glyphs cloned from "Expiry" on the same template.
+    if (cleanExPatch) {
+      page.drawRectangle({
+        x: 71.5,
+        y: 348.0,
+        width: 10.7,
+        height: 8.8,
+        color: white,
+      });
+      page.drawPage(cleanExPatch, {
+        x: 72.2,
+        y: 348.1,
       });
     }
   }
@@ -335,11 +351,18 @@
     const fontFill = await pdfDoc.embedFont(StandardFonts.HelveticaBoldOblique);
     const fontTag = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
 
+    // Clone the clean "Ex" from "Expiry" on an independent template copy (avoids self-referencing Form XObject)
+    const templateCopy = await PDFDocument.load(templateBytes);
+    const [cleanExPatch] = await pdfDoc.embedPages(
+      [templateCopy.getPages()[0]],
+      [{ left: 384.8, bottom: 615.0, right: 394.6, top: 623.6 }]
+    );
+
     const ink = rgb(INK_COLOR.r, INK_COLOR.g, INK_COLOR.b);
     const circleColor = rgb(CIRCLE_COLOR.r, CIRCLE_COLOR.g, CIRCLE_COLOR.b);
 
-    // Replace all slightly skewed/stepped scanned underlines with crisp straight vector lines
-    straightenClassicUnderlines(page, rgb);
+    // Replace all slightly skewed/stepped scanned underlines & template artifacts cleanly
+    straightenClassicUnderlines(page, rgb, cleanExPatch);
 
     const f = formData || {};
 

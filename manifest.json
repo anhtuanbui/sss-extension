@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Solid Solar Services — Pylon Form Filler",
-  "version": "1.1.2",
+  "version": "1.1.4",
   "description": "Reads the currently open Pylon solar project and fills the Solid Solar Services PDF form in one click.",
   "permissions": [
     "activeTab",

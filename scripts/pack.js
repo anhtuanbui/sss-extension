@@ -79,12 +79,51 @@ function findChromeBinary() {
     '/usr/bin/google-chrome',
     '/usr/bin/chromium',
     '/usr/bin/chromium-browser',
+    process.env.PROGRAMFILES &&
+      path.join(process.env.PROGRAMFILES, 'Google', 'Chrome', 'Application', 'chrome.exe'),
+    process.env['PROGRAMFILES(X86)'] &&
+      path.join(process.env['PROGRAMFILES(X86)'], 'Google', 'Chrome', 'Application', 'chrome.exe'),
+    process.env.LOCALAPPDATA &&
+      path.join(process.env.LOCALAPPDATA, 'Google', 'Chrome', 'Application', 'chrome.exe'),
   ].filter(Boolean);
 
   for (const bin of candidates) {
     if (fs.existsSync(bin)) return bin;
   }
   return null;
+}
+
+function createZipArchive(sourceDir, zipPath) {
+  if (process.platform !== 'win32') {
+    execFileSync('zip', ['-r', '-q', '-X', zipPath, '.'], {
+      cwd: sourceDir,
+      stdio: 'inherit',
+    });
+    return;
+  }
+
+  // On Windows, build a standard ZIP with forward-slash entry paths for Chrome Web Store compatibility
+  const psScript = [
+    'Add-Type -AssemblyName System.IO.Compression',
+    'Add-Type -AssemblyName System.IO.Compression.FileSystem',
+    '$src = (Resolve-Path -LiteralPath $env:SSS_ZIP_SRC).Path',
+    '$dst = $env:SSS_ZIP_DST',
+    'if (Test-Path -LiteralPath $dst) { Remove-Item -LiteralPath $dst -Force }',
+    '$zip = [System.IO.Compression.ZipFile]::Open($dst, [System.IO.Compression.ZipArchiveMode]::Create)',
+    'try {',
+    '  Get-ChildItem -LiteralPath $src -Recurse -File | ForEach-Object {',
+    '    $rel = $_.FullName.Substring($src.Length).TrimStart("\\", "/") -replace "\\\\", "/"',
+    '    [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $_.FullName, $rel, [System.IO.Compression.CompressionLevel]::Optimal) | Out-Null',
+    '  }',
+    '} finally {',
+    '  $zip.Dispose()',
+    '}',
+  ].join('; ');
+
+  execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', psScript], {
+    env: { ...process.env, SSS_ZIP_SRC: sourceDir, SSS_ZIP_DST: zipPath },
+    stdio: 'inherit',
+  });
 }
 
 function packCrx(chromeBin, version) {
@@ -155,10 +194,7 @@ function main() {
   verifyManifestFiles(UNPACKED_DIR, manifest);
 
   // 5. Create zip archive with manifest.json at archive root (Chrome Web Store + shareable format)
-  execFileSync('zip', ['-r', '-q', '-X', zipPath, '.'], {
-    cwd: UNPACKED_DIR,
-    stdio: 'inherit',
-  });
+  createZipArchive(UNPACKED_DIR, zipPath);
 
   // 6. Create signed .crx package using Chrome (reuses keys/sss-extension.pem to keep a stable Extension ID)
   const chromeBin = findChromeBinary();
