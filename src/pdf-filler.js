@@ -2,9 +2,9 @@
 (function (root) {
   'use strict';
 
-  // Ink color: deep crisp pen-blue so filled answers clearly stand out from printed black labels
-  const INK_COLOR = { r: 0.05, g: 0.22, b: 0.56 };
-  const CIRCLE_COLOR = { r: 0.05, g: 0.28, b: 0.68 };
+  // Classic form ink: crisp pure black; bold-italic Helvetica keeps filled answers razor-sharp and visually distinct from upright printed form labels
+  const INK_COLOR = { r: 0, g: 0, b: 0 };
+  const CIRCLE_COLOR = { r: 0, g: 0, b: 0 };
 
   /**
    * Standard Helvetica uses WinAnsi encoding. Sanitize smart punctuation / non-Latin glyphs
@@ -130,7 +130,7 @@
   }
 
   /**
-   * Circle a printed option using a clean, unfilled pen-blue stadium/circle outline.
+   * Circle a printed option using a clean, unfilled pure-black stadium/circle outline.
    * Uses a pure stroke-only path (no fill, no ExtGState opacity) so the underlying
    * printed text is 100% crisp and unobstructed in every PDF viewer and printer.
    */
@@ -146,7 +146,7 @@
         xScale: box.rx,
         yScale: box.ry,
         borderColor: circleColor,
-        borderWidth: 1.25,
+        borderWidth: 1.5,
       });
       return;
     }
@@ -155,8 +155,39 @@
       x: box.cx - box.rx,
       y: box.cy + box.ry,
       borderColor: circleColor,
+      borderWidth: 1.5,
+    });
+  }
+
+  /**
+   * Draw a crisp right-aligned black-bordered tag box (used under the IMR number on Classic form).
+   */
+  function drawClassicTag(page, text, rightX, topY, font, ink) {
+    const clean = sanitizeForWinAnsi(text);
+    if (!clean) return topY;
+    const size = 9.5;
+    const padX = 7.5;
+    const boxH = 15.5;
+    const textW = font.widthOfTextAtSize(clean, size);
+    const boxW = textW + padX * 2;
+    const boxX = rightX - boxW;
+    const boxY = topY - boxH;
+    page.drawRectangle({
+      x: boxX,
+      y: boxY,
+      width: boxW,
+      height: boxH,
+      borderColor: ink,
       borderWidth: 1.25,
     });
+    page.drawText(clean, {
+      x: boxX + padX,
+      y: boxY + 4.4,
+      size,
+      font,
+      color: ink,
+    });
+    return boxY - 4.5;
   }
 
   // Exact option outline coordinates (MediaBox: 596.121 x 843.394, origin bottom-left)
@@ -234,6 +265,58 @@
     },
   };
 
+  // All 23 horizontal fill lines on the scanned Classic template — masked and redrawn as
+  // perfectly straight, uniform horizontal vector lines to eliminate scan skew & stair-step glitches.
+  const CLASSIC_UNDERLINES = [
+    // Client Details
+    { x1: 136.0, x2: 520.0, y: 659.0, maskY: 657.2, maskH: 3.6 }, // Client's Name
+    { x1: 138.5, x2: 322.5, y: 637.0, maskY: 635.2, maskH: 3.6 }, // Phone Number
+    { x1: 386.5, x2: 522.0, y: 637.0, maskY: 635.2, maskH: 3.6 }, // Date of Birth
+    { x1: 149.0, x2: 322.5, y: 615.2, maskY: 613.2, maskH: 3.6 }, // Driver Licence No
+    { x1: 432.5, x2: 522.0, y: 615.2, maskY: 613.2, maskH: 3.8 }, // Driver Licence Expiry Date
+    { x1: 99.5, x2: 522.5, y: 593.2, maskY: 591.2, maskH: 3.6 }, // Email
+    // Property Details
+    { x1: 299.5, x2: 386.0, y: 504.2, maskY: 502.5, maskH: 3.4 }, // Roof Type Other
+    { x1: 156.0, x2: 520.5, y: 473.2, maskY: 471.4, maskH: 3.4 }, // Installation Address
+    { x1: 144.0, x2: 298.5, y: 460.0, maskY: 458.2, maskH: 3.6 }, // Installation Date
+    { x1: 337.0, x2: 520.5, y: 460.0, maskY: 458.6, maskH: 3.8 }, // Rough In
+    // Electricity Details
+    { x1: 172.0, x2: 522.5, y: 417.0, maskY: 415.0, maskH: 4.4 }, // Name on Electricity Bill
+    { x1: 316.5, x2: 522.0, y: 396.2, maskY: 394.4, maskH: 3.6 }, // Electricity Distributors Other
+    { x1: 149.0, x2: 361.5, y: 373.2, maskY: 371.2, maskH: 3.8 }, // Electricity Retailer
+    { x1: 384.0, x2: 516.5, y: 373.2, maskY: 372.0, maskH: 3.8 }, // NMI
+    // Solar System Details
+    { x1: 127.0, x2: 290.0, y: 259.4, maskY: 257.6, maskH: 3.6 }, // Total Panels
+    { x1: 366.0, x2: 521.0, y: 259.4, maskY: 258.0, maskH: 3.6 }, // System Size (Kw)
+    { x1: 135.0, x2: 519.5, y: 220.4, maskY: 218.8, maskH: 3.6 }, // Panel Model 1 (line 2)
+    { x1: 137.0, x2: 155.5, y: 196.2, maskY: 194.2, maskH: 3.4 }, // Total Inverters
+    { x1: 228.0, x2: 521.5, y: 196.2, maskY: 194.6, maskH: 4.4 }, // Battery Storage
+    { x1: 143.5, x2: 292.0, y: 175.2, maskY: 173.4, maskH: 3.6 }, // Inverter Brand 1
+    { x1: 366.5, x2: 521.0, y: 175.2, maskY: 173.4, maskH: 3.6 }, // Inverter Brand 2
+    { x1: 146.0, x2: 520.0, y: 151.2, maskY: 149.2, maskH: 4.4 }, // Inverter Model 1
+    { x1: 146.0, x2: 520.0, y: 128.2, maskY: 126.2, maskH: 4.4 }, // Inverter Model 2
+  ];
+
+  function straightenClassicUnderlines(page, rgb) {
+    const white = rgb(1, 1, 1);
+    const lineColor = rgb(0.08, 0.08, 0.08);
+    for (const seg of CLASSIC_UNDERLINES) {
+      page.drawRectangle({
+        x: seg.x1 - 1.0,
+        y: seg.maskY,
+        width: seg.x2 - seg.x1 + 2.5,
+        height: seg.maskH,
+        color: white,
+      });
+      page.drawLine({
+        start: { x: seg.x1, y: seg.y },
+        end: { x: seg.x2, y: seg.y },
+        thickness: 0.72,
+        color: lineColor,
+      });
+    }
+  }
+
   /**
    * Fill the original (Classic) Solid Solar Services PDF template and return Uint8Array PDF bytes.
    * @param {ArrayBuffer|Uint8Array} templateBytes
@@ -248,120 +331,132 @@
     const pdfDoc = await PDFDocument.load(templateBytes);
     const page = pdfDoc.getPages()[0];
 
-    const fontRegular = await pdfDoc.embedFont(StandardFonts.Helvetica);
-    const fontBold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
+    // Use HelveticaBoldOblique for filled answers: razor-sharp & clear in pure black, unmistakably distinct from upright form labels
+    const fontFill = await pdfDoc.embedFont(StandardFonts.HelveticaBoldOblique);
+    const fontTag = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
 
     const ink = rgb(INK_COLOR.r, INK_COLOR.g, INK_COLOR.b);
     const circleColor = rgb(CIRCLE_COLOR.r, CIRCLE_COLOR.g, CIRCLE_COLOR.b);
+
+    // Replace all slightly skewed/stepped scanned underlines with crisp straight vector lines
+    straightenClassicUnderlines(page, rgb);
 
     const f = formData || {};
 
     // --- Top bar ---
     drawFittedText(page, f.installationTeam, {
-      x: 150,
+      x: 153,
       y: 807.2,
-      maxWidth: 215,
-      font: fontBold,
-      size: 10.5,
+      maxWidth: 212,
+      font: fontFill,
+      size: 10.8,
       color: ink,
     });
-    // Top-right IMR / Reference Number
+    // Top-right IMR / Reference Number + Bridge Select + System Type (Solar / Battery / Solar + Battery)
     const classicRef = sanitizeForWinAnsi(f.referenceNumber);
+    let topRightTagTop = 816.5;
     if (classicRef) {
-      let refSize = 10.5;
+      let refSize = 10.8;
       const maxRefW = 152;
-      while (refSize > 7.5 && fontBold.widthOfTextAtSize(classicRef, refSize) > maxRefW) {
+      while (refSize > 7.8 && fontFill.widthOfTextAtSize(classicRef, refSize) > maxRefW) {
         refSize -= 0.4;
       }
-      const refW = fontBold.widthOfTextAtSize(classicRef, refSize);
+      const refW = fontFill.widthOfTextAtSize(classicRef, refSize);
       page.drawText(classicRef, {
         x: 522 - refW,
         y: 807.2,
         size: refSize,
-        font: fontBold,
+        font: fontFill,
         color: ink,
       });
+      topRightTagTop = 800.0;
+    }
+    if (f.bridgeSelect === 'Yes') {
+      topRightTagTop = drawClassicTag(page, 'Bridge Select', 522, topRightTagTop, fontTag, ink);
+    }
+    if (f.systemType) {
+      topRightTagTop = drawClassicTag(page, f.systemType, 522, topRightTagTop, fontTag, ink);
     }
     drawFittedText(page, f.saleBy, {
-      x: 110,
+      x: 113,
       y: 727.0,
-      maxWidth: 120,
-      font: fontRegular,
-      size: 10.5,
+      maxWidth: 117,
+      font: fontFill,
+      size: 10.6,
       color: ink,
     });
     drawFittedText(page, f.recommendedBy, {
-      x: 318,
+      x: 321,
       y: 727.0,
-      maxWidth: 103,
-      font: fontRegular,
-      size: 10.5,
+      maxWidth: 100,
+      font: fontFill,
+      size: 10.6,
       color: ink,
     });
     drawFittedText(page, f.date, {
-      x: 454,
+      x: 457,
       y: 727.0,
-      maxWidth: 72,
-      font: fontRegular,
-      size: 10.5,
+      maxWidth: 69,
+      font: fontFill,
+      size: 10.6,
       color: ink,
     });
 
     // --- Client Details ---
     drawFittedText(page, f.homeOwnerName, {
-      x: 162,
+      x: 166,
       y: 682.2,
-      maxWidth: 358,
-      font: fontBold,
-      size: 10.5,
+      maxWidth: 354,
+      font: fontFill,
+      size: 10.8,
       color: ink,
     });
     drawFittedText(page, f.clientName, {
-      x: 138,
-      y: 660.8,
-      maxWidth: 380,
-      font: fontRegular,
-      size: 10.5,
+      x: 142,
+      y: 661.8,
+      maxWidth: 376,
+      font: fontFill,
+      size: 10.8,
       color: ink,
     });
     drawFittedText(page, f.phoneNumber, {
-      x: 141,
-      y: 638.8,
-      maxWidth: 180,
-      font: fontRegular,
-      size: 10.5,
+      x: 144,
+      y: 639.8,
+      maxWidth: 177,
+      font: fontFill,
+      size: 10.8,
       color: ink,
     });
     drawFittedText(page, f.dateOfBirth, {
-      x: 387,
-      y: 638.8,
-      maxWidth: 133,
-      font: fontRegular,
-      size: 10.5,
+      x: 391,
+      y: 639.8,
+      maxWidth: 129,
+      font: fontFill,
+      size: 10.8,
       color: ink,
     });
     drawFittedText(page, f.driverLicenceNo, {
-      x: 150,
-      y: 616.8,
-      maxWidth: 171,
-      font: fontRegular,
-      size: 10.5,
+      x: 153,
+      y: 618.0,
+      maxWidth: 168,
+      font: fontFill,
+      size: 10.8,
       color: ink,
     });
     drawFittedText(page, f.driverLicenceExpiry, {
-      x: 435,
-      y: 616.8,
-      maxWidth: 85,
-      font: fontRegular,
-      size: 10.5,
+      x: 439,
+      y: 618.0,
+      maxWidth: 81,
+      font: fontFill,
+      size: 10.8,
       color: ink,
     });
     drawFittedText(page, f.email, {
-      x: 102,
-      y: 595.3,
-      maxWidth: 418,
-      font: fontRegular,
-      size: 10.5,
+      x: 106,
+      y: 596.0,
+      maxWidth: 414,
+      font: fontFill,
+      size: 10.8,
       color: ink,
     });
 
@@ -373,48 +468,48 @@
     drawOptionCircle(page, OPTION_CIRCLES.roofType[f.roofType], circleColor);
     if (f.roofTypeOther) {
       drawFittedText(page, f.roofTypeOther, {
-        x: 302,
-        y: 505.5,
-        maxWidth: 83,
-        font: fontRegular,
-        size: 9.8,
+        x: 304,
+        y: 506.8,
+        maxWidth: 81,
+        font: fontFill,
+        size: 10.0,
         color: ink,
       });
     }
     drawOptionCircle(page, OPTION_CIRCLES.difficulty[f.difficulty], circleColor);
 
     drawFittedText(page, f.installationAddress, {
-      x: 157,
-      y: 474.3,
-      maxWidth: 362,
-      font: fontRegular,
-      size: 10.5,
+      x: 160,
+      y: 475.8,
+      maxWidth: 359,
+      font: fontFill,
+      size: 10.8,
       color: ink,
     });
     drawFittedText(page, f.installationDate, {
-      x: 146,
-      y: 461.6,
-      maxWidth: 150,
-      font: fontRegular,
-      size: 10.5,
+      x: 149,
+      y: 462.6,
+      maxWidth: 147,
+      font: fontFill,
+      size: 10.6,
       color: ink,
     });
     drawFittedText(page, f.roughIn, {
-      x: 340,
-      y: 461.6,
-      maxWidth: 179,
-      font: fontRegular,
-      size: 10.5,
+      x: 344,
+      y: 462.6,
+      maxWidth: 175,
+      font: fontFill,
+      size: 10.6,
       color: ink,
     });
 
     // --- Electricity Details ---
     drawFittedText(page, f.nameOnBill, {
-      x: 174,
-      y: 418.6,
-      maxWidth: 346,
-      font: fontRegular,
-      size: 10.5,
+      x: 177,
+      y: 419.8,
+      maxWidth: 343,
+      font: fontFill,
+      size: 10.8,
       color: ink,
     });
     drawOptionCircle(
@@ -424,28 +519,28 @@
     );
     if (f.electricityDistributorOther) {
       drawFittedText(page, f.electricityDistributorOther, {
-        x: 319,
-        y: 398.0,
-        maxWidth: 201,
-        font: fontRegular,
-        size: 10.0,
+        x: 322,
+        y: 398.9,
+        maxWidth: 198,
+        font: fontFill,
+        size: 10.2,
         color: ink,
       });
     }
     drawFittedText(page, f.electricityRetailer, {
-      x: 151,
-      y: 375.0,
-      maxWidth: 208,
-      font: fontRegular,
-      size: 10.5,
+      x: 154,
+      y: 376.0,
+      maxWidth: 205,
+      font: fontFill,
+      size: 10.8,
       color: ink,
     });
     drawFittedText(page, f.nmi, {
-      x: 386,
-      y: 375.0,
-      maxWidth: 129,
-      font: fontBold,
-      size: 10.5,
+      x: 389,
+      y: 376.0,
+      maxWidth: 126,
+      font: fontFill,
+      size: 10.8,
       color: ink,
     });
 
@@ -459,91 +554,91 @@
 
     // --- Solar System Details ---
     drawFittedText(page, f.totalPanels, {
-      x: 129,
-      y: 260.8,
-      maxWidth: 160,
-      font: fontBold,
-      size: 10.5,
+      x: 132,
+      y: 262.2,
+      maxWidth: 157,
+      font: fontFill,
+      size: 10.8,
       color: ink,
     });
     drawFittedText(page, f.systemSize, {
-      x: 369,
-      y: 260.8,
-      maxWidth: 150,
-      font: fontBold,
-      size: 10.5,
+      x: 372,
+      y: 262.2,
+      maxWidth: 147,
+      font: fontFill,
+      size: 10.8,
       color: ink,
     });
 
     // Panel Model 1 (has extra line underneath if very long)
     drawWrappedText(page, f.panelModel1, {
-      firstX: 137,
-      firstMaxWidth: 383,
-      nextX: 137,
-      nextMaxWidth: 383,
-      startY: 238.3,
-      lineHeight: 16.5,
+      firstX: 140,
+      firstMaxWidth: 380,
+      nextX: 140,
+      nextMaxWidth: 380,
+      startY: 239.5,
+      lineHeight: 16.3,
       maxLines: 2,
-      font: fontRegular,
-      size: 10.5,
+      font: fontFill,
+      size: 10.6,
       color: ink,
     });
 
     drawFittedText(page, f.totalInverters, {
-      x: 141,
-      y: 198.1,
+      x: 142,
+      y: 199.0,
       maxWidth: 18,
-      font: fontBold,
-      size: 10.5,
+      font: fontFill,
+      size: 10.8,
       color: ink,
     });
     drawFittedText(page, f.batteryStorage, {
-      x: 230,
-      y: 198.1,
-      maxWidth: 290,
-      font: fontRegular,
-      size: 10.5,
+      x: 234,
+      y: 199.0,
+      maxWidth: 286,
+      font: fontFill,
+      size: 10.8,
       color: ink,
     });
 
     drawFittedText(page, f.inverterBrand1, {
-      x: 145,
-      y: 177.3,
-      maxWidth: 146,
-      font: fontRegular,
-      size: 10.5,
+      x: 149,
+      y: 178.0,
+      maxWidth: 142,
+      font: fontFill,
+      size: 10.8,
       color: ink,
     });
     drawFittedText(page, f.inverterBrand2, {
-      x: 369,
-      y: 177.3,
-      maxWidth: 151,
-      font: fontRegular,
-      size: 10.5,
+      x: 373,
+      y: 178.0,
+      maxWidth: 147,
+      font: fontFill,
+      size: 10.8,
       color: ink,
     });
     drawFittedText(page, f.inverterModel1, {
-      x: 148,
-      y: 152.8,
-      maxWidth: 371,
-      font: fontRegular,
-      size: 10.5,
+      x: 152,
+      y: 154.0,
+      maxWidth: 367,
+      font: fontFill,
+      size: 10.8,
       color: ink,
     });
     drawFittedText(page, f.inverterModel2, {
-      x: 148,
-      y: 130.3,
-      maxWidth: 371,
-      font: fontRegular,
-      size: 10.5,
+      x: 152,
+      y: 131.0,
+      maxWidth: 367,
+      font: fontFill,
+      size: 10.8,
       color: ink,
     });
 
     drawFittedText(page, f.totalPrice, {
-      x: 135,
+      x: 138,
       y: 107.8,
-      maxWidth: 380,
-      font: fontBold,
+      maxWidth: 377,
+      font: fontFill,
       size: 11.5,
       color: ink,
     });
@@ -553,15 +648,15 @@
 
     // Extra by Alex (multi-line wrapped notes at bottom)
     drawWrappedText(page, f.extraByAlex, {
-      firstX: 139,
-      firstMaxWidth: 382,
+      firstX: 142,
+      firstMaxWidth: 379,
       nextX: 72,
       nextMaxWidth: 449,
       startY: 62.5,
-      lineHeight: 12.2,
+      lineHeight: 12.8,
       maxLines: 4,
-      font: fontRegular,
-      size: 9.5,
+      font: fontFill,
+      size: 9.8,
       color: ink,
     });
 
@@ -850,8 +945,15 @@
       color: C.headerSub,
     });
 
-    // Right side of banner: IMR Reference Number + Signature Solar Yellow summary badge
+    // Right side of banner: IMR Reference Number + Bridge Select / System Type + Signature Solar Yellow summary badge
     const refClean = sanitizeForWinAnsi(f.referenceNumber);
+    const metaTags = [];
+    if (f.bridgeSelect === 'Yes') metaTags.push('BRIDGE SELECT');
+    if (sanitizeForWinAnsi(f.systemType)) {
+      metaTags.push(sanitizeForWinAnsi(f.systemType).toUpperCase());
+    }
+    const metaTagText = metaTags.join('  ·  ');
+
     const badgeParts = [];
     if (sanitizeForWinAnsi(f.systemSize)) badgeParts.push(`${sanitizeForWinAnsi(f.systemSize)} kW`);
     if (sanitizeForWinAnsi(f.totalPrice)) badgeParts.push(sanitizeForWinAnsi(f.totalPrice));
@@ -861,8 +963,10 @@
       const badgeText = badgeParts.join('  ·  ');
       const bw = Math.max(130, fontBold.widthOfTextAtSize(badgeText, 11) + 24);
       const bx = W - M - bw;
-      const bh = refClean ? 27 : 30;
-      const by = refClean ? headerBottom + 11 : headerBottom + 18;
+      const hasBothMeta = Boolean(refClean && metaTagText);
+      const hasAnyMeta = Boolean(refClean || metaTagText);
+      const bh = hasBothMeta ? 24 : hasAnyMeta ? 27 : 30;
+      const by = hasBothMeta ? headerBottom + 8 : hasAnyMeta ? headerBottom + 11 : headerBottom + 18;
       page.drawRectangle({
         x: bx,
         y: by,
@@ -881,29 +985,56 @@
 
       if (refClean) {
         const refLabel = /^imr\b/i.test(refClean) ? refClean : `REF: ${refClean}`;
-        let refSize = 9.5;
-        while (refSize > 7.5 && fontBold.widthOfTextAtSize(refLabel, refSize) > 170) {
+        let refSize = hasBothMeta ? 9.2 : 9.5;
+        while (refSize > 7.5 && fontBold.widthOfTextAtSize(refLabel, refSize) > 190) {
           refSize -= 0.4;
         }
         const rw = fontBold.widthOfTextAtSize(refLabel, refSize);
         page.drawText(refLabel, {
           x: W - M - rw,
-          y: headerBottom + 45.5,
+          y: hasBothMeta ? headerBottom + 50.5 : headerBottom + 45.5,
           size: refSize,
           font: fontBold,
           color: C.white,
         });
       }
-    } else if (refClean) {
-      const refLabel = /^imr\b/i.test(refClean) ? refClean : `REF: ${refClean}`;
-      const rw = fontBold.widthOfTextAtSize(refLabel, 10.5);
-      page.drawText(refLabel, {
-        x: W - M - rw,
-        y: headerBottom + 29,
-        size: 10.5,
-        font: fontBold,
-        color: C.solarYellow,
-      });
+
+      if (metaTagText) {
+        let tagSize = 7.8;
+        while (tagSize > 6.5 && fontBold.widthOfTextAtSize(metaTagText, tagSize) > 210) {
+          tagSize -= 0.3;
+        }
+        const mw = fontBold.widthOfTextAtSize(metaTagText, tagSize);
+        page.drawText(metaTagText, {
+          x: W - M - mw,
+          y: hasBothMeta ? headerBottom + 38.0 : headerBottom + 45.5,
+          size: tagSize,
+          font: fontBold,
+          color: C.solarYellow,
+        });
+      }
+    } else if (refClean || metaTagText) {
+      if (refClean) {
+        const refLabel = /^imr\b/i.test(refClean) ? refClean : `REF: ${refClean}`;
+        const rw = fontBold.widthOfTextAtSize(refLabel, 10.2);
+        page.drawText(refLabel, {
+          x: W - M - rw,
+          y: metaTagText ? headerBottom + 38 : headerBottom + 29,
+          size: 10.2,
+          font: fontBold,
+          color: metaTagText ? C.white : C.solarYellow,
+        });
+      }
+      if (metaTagText) {
+        const mw = fontBold.widthOfTextAtSize(metaTagText, 8.6);
+        page.drawText(metaTagText, {
+          x: W - M - mw,
+          y: refClean ? headerBottom + 23 : headerBottom + 29,
+          size: 8.6,
+          font: fontBold,
+          color: C.solarYellow,
+        });
+      }
     }
 
     // =========================================================

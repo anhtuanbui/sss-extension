@@ -389,6 +389,18 @@
     // Battery
     const batteryStorage = formatBatteryStorage(design, datasheets.batteries || {});
 
+    // System Type (Solar / Battery / Solar + Battery)
+    const hasSolar = Number(totalPanelsNum) > 0 || Number(systemSizeNum) > 0;
+    const hasBattery = Boolean(batteryStorage) || Number(design?.summary?.storage_size || 0) > 0;
+    const systemType =
+      hasSolar && hasBattery
+        ? 'Solar + Battery'
+        : hasBattery
+          ? 'Battery'
+          : hasSolar
+            ? 'Solar'
+            : '';
+
     // Price (stored in integer cents)
     const totalCents =
       design?.summary?.total_price ??
@@ -416,6 +428,8 @@
     return {
       // Top bar
       referenceNumber: cleanStr(project?.reference_number),
+      bridgeSelect: '',
+      systemType,
       installationTeam: cleanStr(defaults.installationTeam),
       saleBy,
       recommendedBy: cleanStr(defaults.recommendedBy),
@@ -580,6 +594,7 @@
   }
 
   const DESIGN_SCOPED_FIELDS = new Set([
+    'systemType',
     'installationDate',
     'proposedPhases',
     'offPeakHotWater',

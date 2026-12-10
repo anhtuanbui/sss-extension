@@ -37,6 +37,8 @@
   ];
 
   const CHOICE_FIELDS = [
+    'bridgeSelect',
+    'systemType',
     'houseType',
     'propertyType',
     'landTitleType',
@@ -84,6 +86,16 @@
 
   // DOM helpers
   const $ = (id) => document.getElementById(id);
+
+  function renderExtensionVersion() {
+    const el = $('extVersion');
+    if (!el || !chrome?.runtime?.getManifest) return;
+    const version = chrome.runtime.getManifest()?.version;
+    if (version) {
+      el.textContent = `v${version}`;
+      el.title = `Solid Solar Services Form Filler v${version}`;
+    }
+  }
 
   function setStatus(kind, msg) {
     const bar = $('statusBar');
@@ -134,7 +146,9 @@
     const group = document.querySelector(`.pill-group[data-choice="${field}"]`);
     if (group) {
       group.querySelectorAll('.pill-btn').forEach((btn) => {
-        btn.classList.toggle('active', btn.dataset.val === choiceState[field]);
+        const isActive = btn.dataset.val === choiceState[field];
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute('aria-pressed', String(isActive));
       });
     }
     if (badgeState !== undefined) {
@@ -729,6 +743,7 @@
     });
   }
 
+  renderExtensionVersion();
   bindEvents();
   initAndLoad();
 })();

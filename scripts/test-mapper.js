@@ -8,9 +8,12 @@ const PdfFiller = require('../src/pdf-filler');
 async function runTests() {
   const rootDir = path.join(__dirname, '..');
 
-  // 1. Validate manifest.json and all referenced files
+  // 1. Validate manifest.json, version sync, and all referenced files
   const manifest = JSON.parse(fs.readFileSync(path.join(rootDir, 'manifest.json'), 'utf8'));
+  const pkg = JSON.parse(fs.readFileSync(path.join(rootDir, 'package.json'), 'utf8'));
   assert.strictEqual(manifest.manifest_version, 3);
+  assert.match(manifest.version, /^\d+\.\d+\.\d+$/, 'manifest.json version must be semver');
+  assert.strictEqual(manifest.version, pkg.version, 'manifest.json and package.json versions must match');
   const filesToCheck = [
     manifest.background.service_worker,
     manifest.action.default_popup,
@@ -148,6 +151,8 @@ async function runTests() {
   });
 
   assert.strictEqual(form.referenceNumber, 'IMR-0000-4228');
+  assert.strictEqual(form.bridgeSelect, '');
+  assert.strictEqual(form.systemType, 'Solar + Battery');
   assert.strictEqual(form.installationTeam, 'HT Electrical');
   assert.strictEqual(form.saleBy, 'Alex Pham');
   assert.strictEqual(form.homeOwnerName, 'Thi Thu Hong Pham');
@@ -179,20 +184,47 @@ async function runTests() {
   assert.strictEqual(PylonMapper.buildPdfFilename(form, 'classic'), 'SSS-Form_Thi-Thu-Hong-Pham_11.4kW_Classic.pdf');
   console.log('✓ PylonMapper field mapping assertions passed');
 
+  // Verify Solar-only and Battery-only systemType auto-detection
+  const solarOnlyDesign = {
+    ...design,
+    summary: { ...design.summary, storage_size: 0 },
+    settings: { ...design.settings, storages: [] },
+  };
+  assert.strictEqual(
+    PylonMapper.mapPylonToForm(mockProject, solarOnlyDesign, mockDatasheets).systemType,
+    'Solar'
+  );
+  const batteryOnlyDesign = {
+    ...design,
+    summary: { ...design.summary, size: 0, storage_size: 38.22 },
+    panel_info: [],
+    settings: {
+      ...design.settings,
+      quote: { ...design.settings.quote, multipliers: { ...design.settings.quote.multipliers, panel_total_quantity: 0, pv_total_kw: 0 } },
+    },
+  };
+  assert.strictEqual(
+    PylonMapper.mapPylonToForm(mockProject, batteryOnlyDesign, mockDatasheets).systemType,
+    'Battery'
+  );
+
   // 3b. Saved project data merge tests (project-level vs design-level persistence)
   const savedRecord = {
     projectEdits: {
+      bridgeSelect: 'Yes',
       dateOfBirth: '15/06/1982',
       driverLicenceNo: '24568910',
       landTitleType: 'Torrens',
       smartMeter: 'Y',
     },
     designEdits: {
-      y56tbrMavQ: { stockOrdered: 'Y', extraByAlex: 'Custom saved note' },
-      otherDesign: { stockOrdered: 'N', extraByAlex: 'Other design note' },
+      y56tbrMavQ: { systemType: 'Solar + Battery', stockOrdered: 'Y', extraByAlex: 'Custom saved note' },
+      otherDesign: { systemType: 'Solar', stockOrdered: 'N', extraByAlex: 'Other design note' },
     },
   };
   const { merged, restoredKeys } = PylonMapper.mergeSavedProjectData(form, savedRecord, 'y56tbrMavQ');
+  assert.strictEqual(merged.bridgeSelect, 'Yes');
+  assert.strictEqual(merged.systemType, 'Solar + Battery');
   assert.strictEqual(merged.dateOfBirth, '15/06/1982');
   assert.strictEqual(merged.driverLicenceNo, '24568910');
   assert.strictEqual(merged.landTitleType, 'Torrens');
@@ -200,10 +232,12 @@ async function runTests() {
   assert.strictEqual(merged.stockOrdered, 'Y');
   assert.strictEqual(merged.extraByAlex, 'Custom saved note');
   assert.strictEqual(merged.referenceNumber, 'IMR-0000-4228');
-  assert.ok(restoredKeys.includes('dateOfBirth') && restoredKeys.includes('stockOrdered'));
+  assert.ok(restoredKeys.includes('bridgeSelect') && restoredKeys.includes('dateOfBirth') && restoredKeys.includes('stockOrdered'));
 
-  // Switching to another design keeps projectEdits (DOB, licence, etc.) but swaps designEdits
+  // Switching to another design keeps projectEdits (bridgeSelect, DOB, licence, etc.) but swaps designEdits
   const switched = PylonMapper.mergeSavedProjectData(form, savedRecord, 'otherDesign').merged;
+  assert.strictEqual(switched.bridgeSelect, 'Yes');
+  assert.strictEqual(switched.systemType, 'Solar');
   assert.strictEqual(switched.dateOfBirth, '15/06/1982');
   assert.strictEqual(switched.stockOrdered, 'N');
   assert.strictEqual(switched.extraByAlex, 'Other design note');
@@ -211,7 +245,12 @@ async function runTests() {
 
   // 4. End-to-end PDF generation for BOTH Classic and Refined modes (with Unicode safety)
   const templateBytes = fs.readFileSync(path.join(rootDir, 'assets', 'solar-services-form.pdf'));
-  const unicodeForm = { ...form, clientName: 'Nguyễn Thị Thu Hồng – “VIP”' };
+  const unicodeForm = {
+    ...form,
+    bridgeSelect: 'Yes',
+    systemType: 'Solar + Battery',
+    clientName: 'Nguyễn Thị Thu Hồng – “VIP”',
+  };
 
   const classicBytes = await PdfFiller.fillSolarServicesPdf(templateBytes, unicodeForm, PDFLib, {
     style: 'classic',

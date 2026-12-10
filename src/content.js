@@ -250,10 +250,13 @@
     quickBtn.textContent = '⬇ Quick PDF';
     quickBtn.addEventListener('click', runQuickDownload);
 
+    const extVersion = chrome.runtime.getManifest?.()?.version || '';
     const openBtn = document.createElement('button');
     openBtn.type = 'button';
     openBtn.className = 'sss-btn sss-btn-main';
-    openBtn.title = 'Review & fill Solid Solar Services form';
+    openBtn.title = extVersion
+      ? `Review & fill Solid Solar Services form (v${extVersion})`
+      : 'Review & fill Solid Solar Services form';
     openBtn.innerHTML = '<span class="sss-dot"></span><span>Fill SSS Form</span>';
     openBtn.addEventListener('click', openDrawer);
 

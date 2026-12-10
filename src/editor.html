@@ -13,7 +13,10 @@
         <img class="header-logo" src="../assets/sss-logo.png" alt="Solid Solar Services" />
         <div class="header-divider"></div>
         <div class="header-titles">
-          <div class="header-title">Job Sheet Filler</div>
+          <div class="header-title">
+            <span>Job Sheet Filler</span>
+            <span class="version-badge" id="extVersion" aria-label="Extension version"></span>
+          </div>
           <div class="header-subtitle" id="projectSubtitle">Reading Pylon project...</div>
         </div>
       </div>
@@ -58,6 +61,21 @@
           <div class="field" data-field="date">
             <label for="f_date">Date <span class="auto-dot"></span></label>
             <input type="text" id="f_date" placeholder="DD/MM/YYYY" />
+          </div>
+          <div class="field" data-field="bridgeSelect">
+            <label id="lbl_bridgeSelect">Bridge Select <span class="auto-dot"></span></label>
+            <div class="pill-group" data-choice="bridgeSelect" role="group" aria-labelledby="lbl_bridgeSelect">
+              <button type="button" class="pill-btn" data-val="Yes" aria-pressed="false">Yes</button>
+              <button type="button" class="pill-btn" data-val="No" aria-pressed="false">No</button>
+            </div>
+          </div>
+          <div class="field" data-field="systemType">
+            <label id="lbl_systemType">System Type <span class="auto-dot"></span></label>
+            <div class="pill-group" data-choice="systemType" role="group" aria-labelledby="lbl_systemType">
+              <button type="button" class="pill-btn" data-val="Solar" aria-pressed="false">Solar</button>
+              <button type="button" class="pill-btn" data-val="Battery" aria-pressed="false">Battery</button>
+              <button type="button" class="pill-btn" data-val="Solar + Battery" aria-pressed="false">Solar + Battery</button>
+            </div>
           </div>
           <div class="field" data-field="installationTeam">
             <label for="f_installationTeam">Installation Team <span class="auto-dot"></span></label>

@@ -115,6 +115,27 @@ body.mode-popup .app-shell {
   letter-spacing: -0.02em;
   line-height: 1.2;
   color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.version-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(234, 212, 0, 0.14);
+  border: 1px solid rgba(234, 212, 0, 0.42);
+  color: var(--solar-yellow);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.3;
+}
+
+.version-badge:empty {
+  display: none;
 }
 
 .header-subtitle {
@@ -406,6 +427,11 @@ body.mode-drawer .icon-btn.close-only {
   border-color: var(--obsidian-deep);
   color: var(--obsidian-deep);
   background: var(--cream);
+}
+
+.pill-btn:focus-visible {
+  outline: 2px solid var(--obsidian-deep);
+  outline-offset: 2px;
 }
 
 .pill-btn.active {

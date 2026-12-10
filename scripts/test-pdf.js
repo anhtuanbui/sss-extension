@@ -8,6 +8,9 @@ async function main() {
   const templateBytes = fs.readFileSync(templatePath);
 
   const sampleData = {
+    referenceNumber: 'IMR-0000-4228',
+    bridgeSelect: 'Yes',
+    systemType: 'Solar + Battery',
     installationTeam: 'HT Electrical',
     saleBy: 'Alex Pham',
     recommendedBy: 'Google Referral',
